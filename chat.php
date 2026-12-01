@@ -71,6 +71,61 @@ include "inc/header.php";
     .message.received { align-self: flex-start; background: #e2e8f0; color: #333; border-bottom-left-radius: 2px; }
     .chat-input { padding: 15px; border-top: 1px solid #eee; display: flex; gap: 10px; }
     .chat-input input { flex: 1; border: 1px solid #ddd; padding: 8px; border-radius: 5px; }
+
+
+
+    /* =========================================
+   ADAPTACIÓN DARK MODE PARA CHAT.PHP
+   ========================================= */
+
+/* Contenedor principal del chat */
+[data-bs-theme="dark"] .chat-box {
+    background-color: #1e1e1e !important;
+    border: 1px solid #333 !important;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5) !important;
+}
+
+/* Fondo de la ventana de mensajes */
+[data-bs-theme="dark"] .chat-messages {
+    background-color: #121212 !important;
+}
+
+/* Mensajes recibidos (los de la otra persona) */
+[data-bs-theme="dark"] .message.received {
+    background-color: #2b2b2b !important;
+    color: #f8f9fa !important;
+}
+
+[data-bs-theme="dark"] .message.received strong {
+    color: #6ea8fe !important; /* Nombre del usuario resaltado en azul claro */
+}
+
+/* Mensajes enviados (los tuyos) - Se mantienen con un azul elegante */
+[data-bs-theme="dark"] .message.sent {
+    background-color: #0d6efd !important;
+    color: #ffffff !important;
+}
+
+[data-bs-theme="dark"] .message.sent strong {
+    color: #ffffff !important;
+}
+
+/* Barra inferior para escribir mensajes */
+[data-bs-theme="dark"] .chat-input {
+    background-color: #1e1e1e !important;
+    border-top: 1px solid #333 !important;
+}
+
+[data-bs-theme="dark"] .chat-input input {
+    background-color: #2b2b2b !important;
+    border-color: #444 !important;
+    color: #f8f9fa !important;
+}
+
+[data-bs-theme="dark"] .chat-input input::placeholder {
+    color: #6c757d !important;
+}
+
 </style>
 
 <div class="container mt-4">

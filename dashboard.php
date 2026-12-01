@@ -69,6 +69,116 @@ body { font-family:'Poppins',sans-serif; background:#f4f6f9; }
 .table tbody tr:hover{ background:#f0f5ff; }
 .btn-sm{ padding:4px 10px; font-size:0.85rem; }
 .alert{ border-radius:8px; padding:10px 14px; }
+
+
+
+/* =========================================
+   ADAPTACIÓN DARK MODE PARA EL DASHBOARD
+   ========================================= */
+
+/* Fondo general del panel y contenedor principal */
+[data-bs-theme="dark"] .dashboard-wrap {
+    background-color: #121212 !important;
+}
+
+[data-bs-theme="dark"] .main-panel {
+    background-color: #121212 !important;
+    color: #f8f9fa !important;
+}
+
+/* Tarjetas principales del dashboard (Bienvenida, Estadísticas, Inventario, etc.) */
+[data-bs-theme="dark"] .dashboard-wrap .card {
+    background-color: #1e1e1e !important;
+    border: 1px solid #333 !important;
+    color: #f8f9fa !important;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5) !important;
+}
+
+[data-bs-theme="dark"] .dashboard-wrap .card h3,
+[data-bs-theme="dark"] .dashboard-wrap .card h5,
+[data-bs-theme="dark"] .dashboard-wrap .card h2 {
+    color: #f8f9fa !important;
+}
+
+[data-bs-theme="dark"] .dashboard-wrap .card .text-muted {
+    color: #adb5bd !important;
+}
+
+/* Tablas dentro del Dashboard (Inventario, Clientes, Pedidos) */
+[data-bs-theme="dark"] .dashboard-wrap .table {
+    color: #f8f9fa !important;
+    border-color: #333 !important;
+}
+
+[data-bs-theme="dark"] .dashboard-wrap .table thead,
+[data-bs-theme="dark"] .dashboard-wrap .table .table-light {
+    background-color: #2b2b2b !important;
+    color: #adb5bd !important;
+}
+
+[data-bs-theme="dark"] .dashboard-wrap .table thead th {
+    color: #adb5bd !important;
+    border-color: #333 !important;
+}
+
+[data-bs-theme="dark"] .dashboard-wrap .table td, 
+[data-bs-theme="dark"] .dashboard-wrap .table th {
+    border-color: #333 !important;
+    background-color: #1e1e1e !important;
+}
+
+[data-bs-theme="dark"] .dashboard-wrap .table tbody tr:hover {
+    background-color: #2b2b2b !important;
+}
+
+[data-bs-theme="dark"] .dashboard-wrap .table .fw-semibold {
+    color: #f8f9fa !important;
+}
+
+/* Cajas de subida de archivos (Galería, Facturas en Pedidos) */
+[data-bs-theme="dark"] .dashboard-wrap .bg-light,
+[data-bs-theme="dark"] .dashboard-wrap .bg-white {
+    background-color: #2b2b2b !important;
+    color: #f8f9fa !important;
+    border-color: #444 !important;
+}
+
+[data-bs-theme="dark"] .dashboard-wrap .invoice-upload {
+    background-color: #2b2b2b !important;
+    border-color: #444 !important;
+}
+
+[data-bs-theme="dark"] .dashboard-wrap .invoice-upload:hover {
+    background-color: #383838 !important;
+    border-color: #0d6efd !important;
+}
+
+/* Formularios, Inputs y Selects dentro del Dashboard */
+[data-bs-theme="dark"] .dashboard-wrap .form-control,
+[data-bs-theme="dark"] .dashboard-wrap .form-select {
+    background-color: #2b2b2b !important;
+    border-color: #444 !important;
+    color: #f8f9fa !important;
+}
+
+[data-bs-theme="dark"] .dashboard-wrap .form-control:focus,
+[data-bs-theme="dark"] .dashboard-wrap .form-select:focus {
+    background-color: #2b2b2b !important;
+    color: #f8f9fa !important;
+    border-color: #0d6efd !important;
+    box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.25) !important;
+}
+
+[data-bs-theme="dark"] .dashboard-wrap .form-label {
+    color: #f8f9fa !important;
+}
+
+/* Contenedores de tablas específicas en Pedidos */
+[data-bs-theme="dark"] .table-container {
+    background-color: #1e1e1e !important;
+    border: 1px solid #333 !important;
+}
+
 @media(max-width:900px){ .dashboard-wrap{ flex-direction:column; } .sidebar{ width:100%; height:auto; position:relative; } }
 
 </style>
@@ -328,14 +438,20 @@ if($page == 'profile'){
                 <?php if($products) while($p=$products->fetch_assoc()): ?>
                     <tr>
                         <td>
-                            <?php if(!empty($p['image']) && file_exists('uploads/'.$p['image'])): ?>
-                                <img src="uploads/<?php echo htmlspecialchars($p['image']); ?>" class="product-img" width="50" height="50">
-                            <?php else: ?>
-                                <div class="bg-light d-flex align-items-center justify-content-center" style="width:50px; height:50px; border-radius:8px;">
-                                    <i class="bi bi-box text-muted"></i>
-                                </div>
-                            <?php endif; ?>
-                        </td>
+    <?php 
+        $rawImg = trim($p['image'] ?? '');
+        // Si empieza con http es externa (Unsplash), si no, asume que es local (uploads/)
+        $imgSrc = !empty($rawImg) ? (str_starts_with($rawImg, 'http') ? $rawImg : 'uploads/' . ltrim($rawImg, '/')) : '';
+    ?>
+    
+    <?php if(!empty($imgSrc)): ?>
+        <img src="<?php echo htmlspecialchars($imgSrc); ?>" class="product-img shadow-sm" style="width:50px; height:50px; object-fit:cover; border-radius:8px;" alt="Producto">
+    <?php else: ?>
+        <div class="bg-light d-flex align-items-center justify-content-center" style="width:50px; height:50px; border-radius:8px;">
+            <i class="bi bi-box text-muted"></i>
+        </div>
+    <?php endif; ?>
+</td>
                         <td class="fw-semibold" style="color: #1e293b;"><?php echo htmlspecialchars($p['name']); ?></td>
                         <td class="text-success fw-bold">$<?php echo number_format($p['price'],2); ?></td>
                         <td>
@@ -864,88 +980,142 @@ echo "
 ";
 
 // ----------------- CHARTJS -----------------
+// ----------------- CHARTJS (Efectos Modernos) -----------------
 echo "
 <script src='https://cdn.jsdelivr.net/npm/chart.js'></script>
 <script>
-    const ordersChart = new Chart(document.getElementById('ordersChart').getContext('2d'), {
+    // 1. Opciones globales para fuente y color limpio
+    Chart.defaults.font.family = \"'Inter', 'Segoe UI', sans-serif\";
+    Chart.defaults.color = '#64748b';
+    Chart.defaults.scale.grid.color = '#f1f5f9';
+    
+    // 2. Función para crear el gradiente premium
+    function getGradient(ctx, colorStart, colorEnd) {
+        let gradient = ctx.createLinearGradient(0, 0, 0, 300);
+        gradient.addColorStop(0, colorStart);
+        gradient.addColorStop(1, colorEnd);
+        return gradient;
+    }
+
+    const ctxOrders = document.getElementById('ordersChart').getContext('2d');
+    new Chart(ctxOrders, {
         type: 'bar',
         data: {
             labels: ['Órdenes pagadas'],
             datasets: [{
                 label: 'Órdenes',
                 data: [".(int)$ordersData['total_orders']."],
-                backgroundColor: 'rgba(54, 162, 235, 0.6)'
+                backgroundColor: getGradient(ctxOrders, 'rgba(56, 189, 248, 1)', 'rgba(2, 132, 199, 1)'),
+                borderRadius: 15,
+                barThickness: 40
             }]
         },
-        options: { responsive:true, plugins:{legend:{display:false}} }
+        options: { responsive:true, plugins:{legend:{display:false}}, scales:{y:{beginAtZero:true, grid:{display:false}}, x:{grid:{display:false}}} }
     });
 
-    const revenueChart = new Chart(document.getElementById('revenueChart').getContext('2d'), {
+    const ctxRev = document.getElementById('revenueChart').getContext('2d');
+    new Chart(ctxRev, {
         type: 'bar',
         data: {
             labels: ['Ingresos totales'],
             datasets: [{
                 label: 'Ingresos ($)',
                 data: [".(float)$ordersData['total_revenue']."],
-                backgroundColor: 'rgba(75, 192, 192, 0.6)'
+                backgroundColor: getGradient(ctxRev, 'rgba(52, 211, 153, 1)', 'rgba(5, 150, 105, 1)'),
+                borderRadius: 15,
+                barThickness: 40
             }]
         },
-        options: { responsive:true, plugins:{legend:{display:false}} }
+        options: { responsive:true, plugins:{legend:{display:false}}, scales:{y:{beginAtZero:true, grid:{display:false}}, x:{grid:{display:false}}} }
     });
 
-    const productsChart = new Chart(document.getElementById('productsChart').getContext('2d'), {
+    const ctxProd = document.getElementById('productsChart').getContext('2d');
+    new Chart(ctxProd, {
         type: 'bar',
         data: {
             labels: ['Productos vendidos'],
             datasets: [{
                 label: 'Cantidad',
                 data: [".$productsSold."],
-                backgroundColor: 'rgba(255, 206, 86, 0.6)'
+                backgroundColor: getGradient(ctxProd, 'rgba(251, 191, 36, 1)', 'rgba(217, 119, 6, 1)'),
+                borderRadius: 15,
+                barThickness: 40
             }]
         },
-        options: { responsive:true, plugins:{legend:{display:false}} }
+        options: { responsive:true, plugins:{legend:{display:false}}, scales:{y:{beginAtZero:true, grid:{display:false}}, x:{grid:{display:false}}} }
     });
 
-    const clientsChart = new Chart(document.getElementById('clientsChart').getContext('2d'), {
+    const ctxCli = document.getElementById('clientsChart').getContext('2d');
+    new Chart(ctxCli, {
         type: 'bar',
         data: {
             labels: ['Clientes únicos'],
             datasets: [{
                 label: 'Cantidad',
                 data: [".$uniqueClients."],
-                backgroundColor: 'rgba(153, 102, 255, 0.6)'
+                backgroundColor: getGradient(ctxCli, 'rgba(167, 139, 250, 1)', 'rgba(109, 40, 217, 1)'),
+                borderRadius: 15,
+                barThickness: 40
             }]
         },
-        options: { responsive:true, plugins:{legend:{display:false}} }
+        options: { responsive:true, plugins:{legend:{display:false}}, scales:{y:{beginAtZero:true, grid:{display:false}}, x:{grid:{display:false}}} }
     });
 
-    const topProductsChart = new Chart(document.getElementById('topProductsChart').getContext('2d'), {
-        type: 'bar',
+    // 3. Gráfico Circular (Doughnut Moderno) - Top Productos
+    const ctxTop = document.getElementById('topProductsChart').getContext('2d');
+    new Chart(ctxTop, {
+        type: 'doughnut',
         data: {
             labels: ".json_encode($topProducts).",
             datasets: [{
-                label: 'Productos vendidos',
                 data: ".json_encode($topProductsQty).",
-                backgroundColor: 'rgba(255, 99, 132, 0.6)'
+                backgroundColor: ['#3b82f6', '#8b5cf6', '#ec4899', '#f59e0b', '#10b981'],
+                borderWidth: 0,
+                borderRadius: 8,
+                hoverOffset: 12
             }]
         },
-        options: { responsive:true }
+        options: {
+            responsive: true,
+            cutout: '75%', // Hace el anillo más delgado
+            plugins: {
+                legend: { position: 'right', labels: { usePointStyle: true, padding: 15 } },
+                title: { display: true, text: 'Top 5 Productos (Cant.)', font: {size: 14}, color: '#334155' }
+            }
+        }
     });
 
-    const lastSalesChart = new Chart(document.getElementById('lastSalesChart').getContext('2d'), {
+    // 4. Gráfico Efecto Montaña (Area Line) - Últimas Ventas
+    const ctxSales = document.getElementById('lastSalesChart').getContext('2d');
+    new Chart(ctxSales, {
         type: 'line',
         data: {
             labels: ".json_encode($lastSalesDates).",
             datasets: [{
-                label: 'Monto ventas ($)',
+                label: 'Ventas ($)',
                 data: ".json_encode($lastSalesTotals).",
-                borderColor: 'rgba(54, 162, 235, 1)',
-                backgroundColor: 'rgba(54, 162, 235, 0.2)',
-                fill:true,
-                tension:0.3
+                borderColor: '#6366f1',
+                backgroundColor: getGradient(ctxSales, 'rgba(99, 102, 241, 0.4)', 'rgba(99, 102, 241, 0.0)'), // Degradado hacia abajo
+                fill: true, // Esto crea el efecto montaña
+                tension: 0.4, // Suaviza la línea (curva en lugar de picos)
+                pointBackgroundColor: '#ffffff',
+                pointBorderColor: '#6366f1',
+                pointBorderWidth: 2,
+                pointRadius: 4,
+                pointHoverRadius: 6
             }]
         },
-        options: { responsive:true }
+        options: {
+            responsive: true,
+            plugins: {
+                legend: { display: false },
+                title: { display: true, text: 'Monto Últimas 5 Ventas ($)', font: {size: 14}, color: '#334155' }
+            },
+            scales: {
+                y: { beginAtZero: true, grid: { borderDash: [5, 5] } },
+                x: { grid: { display: false } }
+            }
+        }
     });
 </script>
 ";
@@ -960,9 +1130,11 @@ echo "
  
 if($page === 'orders'){
 
+        // Procesamiento POST de aprobación o rechazo
         if($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'], $_POST['order_id'])){
             $action = $_POST['action'];
             $order_id = (int)$_POST['order_id'];
+            $reason = trim($_POST['rejection_reason'] ?? 'Pago rechazado por el comercio.');
 
             $stmt = $conn->prepare("SELECT o.*, p.user_id AS seller_id, p.stock AS product_stock, u.id AS buyer_id 
                                     FROM orders o
@@ -980,17 +1152,16 @@ if($page === 'orders'){
                 $buyer_id = (int)$order['buyer_id'];
                 
                 if($action === 'approve'){
-                    // --- VALIDACIÓN CRÍTICA DE FACTURA ---
+                    // --- VALIDACIÓN DE FACTURA SOLO AL APROBAR ---
                     if (empty($_FILES['invoice']['name'])) {
-                        $_SESSION['flash_error'] = "⚠️ Error: Debes adjuntar la factura para poder aprobar el pedido.";
+                        $_SESSION['flash_error'] = "⚠️ Debes adjuntar la factura obligatoriamente para aprobar el pedido.";
                     } else {
                         $qty = (int)$order['quantity'];
                         $product_id = (int)$order['product_id'];
                         
                         if($order['product_stock'] < $qty){
-                            $_SESSION['flash_error'] = "Stock insuficiente.";
+                            $_SESSION['flash_error'] = "Stock insuficiente para aprobar este producto.";
                         } else {
-                            // Procesar archivo
                             $targetDir = __DIR__ . '/uploads/invoices/';
                             if (!is_dir($targetDir)) mkdir($targetDir, 0755, true);
                             $ext = pathinfo($_FILES['invoice']['name'], PATHINFO_EXTENSION);
@@ -1003,33 +1174,45 @@ if($page === 'orders'){
 
                                 if($upd1 && $upd2){
                                     $conn->commit();
-                                    $_SESSION['flash_success'] = "¡Pedido aprobado y factura enviada!";
+                                    $_SESSION['flash_success'] = "¡Pedido aprobado y factura enviada con éxito!";
                                     $conn->query("INSERT INTO notifications (user_id, message, created_at, read_status) VALUES ($buyer_id, 'Tu pago ha sido aprobado. Ya puedes descargar tu factura.', NOW(), 0)");
                                 } else {
                                     $conn->rollback();
-                                    $_SESSION['flash_error'] = "Error en la base de datos.";
+                                    $_SESSION['flash_error'] = "Error interno en la base de datos.";
                                 }
                             } else {
-                                $_SESSION['flash_error'] = "Error al subir el archivo al servidor.";
+                                $_SESSION['flash_error'] = "Error al subir el archivo de factura.";
                             }
                         }
                     }
                 } elseif($action === 'reject'){
-                    $stmt2 = $conn->prepare("UPDATE orders SET status='rechazado' WHERE id = ?");
-                    $stmt2->bind_param("i", $order_id);
-                    if($stmt2->execute()){
-                        $_SESSION['flash_success'] = "Pedido rechazado.";
-                        $conn->query("INSERT INTO notifications (user_id, message, created_at, read_status) VALUES ($buyer_id, 'Tu pago fue rechazado por el vendedor.', NOW(), 0)");
-                    }
-                    $stmt2->close();
+    // --- PROCESO DE RECHAZO CON MOTIVO OPCIONAL ---
+    
+    $stmt2 = $conn->prepare("UPDATE orders SET status='rechazado' WHERE id = ?");
+    $stmt2->bind_param("i", $order_id);
+    if($stmt2->execute()){
+        $_SESSION['flash_success'] = "El pedido ha sido rechazado correctamente.";
+        $notifMsg = "Tu pago fue rechazado. Motivo: " . $reason;
+        
+        // Obtenemos el ID de la tienda (vendedor actual) para armar el enlace directo a su perfil
+        $seller_id = (int)$_SESSION['user_id'];
+        $store_link = "seller_profile.php?id=" . $seller_id;
+        
+        // Insertamos el mensaje y el enlace directamente en la tabla de notificaciones
+        $conn->query("INSERT INTO notifications (user_id, message, link, created_at, read_status) 
+                      VALUES ($buyer_id, '".$conn->real_escape_string($notifMsg)."', '$store_link', NOW(), 0)");
+    }
+    $stmt2->close();
                 }
             }
             header("Location: dashboard.php?page=orders");
             exit;
         }
 
-        // --- CONSULTA (Mantenemos igual) ---
-        $stmt = $conn->prepare("SELECT o.*, p.name AS product_name, u.name AS buyer_name FROM orders o 
+        // --- CONSULTA AMPLIADA ---
+        $stmt = $conn->prepare("SELECT o.*, p.name AS product_name, p.price AS product_price, 
+                                u.name AS buyer_name, u.email AS buyer_email, u.phone AS buyer_phone, u.cedula AS buyer_cedula, u.address AS buyer_address 
+                                FROM orders o 
                                 LEFT JOIN products p ON o.product_id = p.id 
                                 LEFT JOIN users u ON o.buyer_id = u.id 
                                 WHERE p.user_id = ? ORDER BY o.created_at DESC");
@@ -1039,99 +1222,201 @@ if($page === 'orders'){
     ?>
 
     <style>
-        .table-container { background: #fff; border-radius: 12px; overflow: hidden; box-shadow: 0 4px 20px rgba(0,0,0,0.08); }
-        .invoice-upload { position: relative; overflow: hidden; cursor: pointer; border: 2px dashed #dee2e6; transition: 0.3s; }
-        .invoice-upload:hover { border-color: #0d6efd; background: #f8f9fa; }
-        .invoice-upload input[type=file] { position: absolute; left: 0; top: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%; }
-        .badge-status { padding: 6px 12px; border-radius: 30px; font-weight: 500; font-size: 0.85rem; }
+        .orders-table-container { background: #fff; border-radius: 16px; overflow: hidden; box-shadow: 0 4px 20px rgba(0,0,0,0.05); }
+        .proof-thumb { width: 55px; height: 55px; object-fit: cover; border-radius: 8px; cursor: pointer; transition: 0.2s; border: 1px solid #dee2e6; }
+        .proof-thumb:hover { transform: scale(1.08); border-color: #0d6efd; }
+        .invoice-upload-box { position: relative; overflow: hidden; cursor: pointer; border: 2px dashed #cbd5e1; border-radius: 10px; background: #f8fafc; padding: 10px; text-align: center; transition: 0.3s; }
+        .invoice-upload-box:hover { border-color: #0d6efd; background: #f0f7ff; }
+        .invoice-upload-box input[type=file] { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%; }
+        .client-info-box { font-size: 0.85rem; background: #f8fafc; padding: 10px; border-radius: 10px; border: 1px solid #f1f5f9; }
+        
+        [data-bs-theme="dark"] .orders-table-container { background: #1e1e1e !important; border: 1px solid #333; }
+        [data-bs-theme="dark"] .client-info-box { background: #2b2b2b !important; border-color: #444 !important; color: #cbd5e1 !important; }
+        [data-bs-theme="dark"] .invoice-upload-box { background: #2b2b2b !important; border-color: #444 !important; }
     </style>
 
-    <div class="mb-4">
-        <h3 class="fw-bold m-0 text-dark"><i class="bi bi- receipt me-2 text-primary"></i>Panel de Ventas</h3>
-        <p class="text-muted small">Aprueba pedidos adjuntando la factura correspondiente.</p>
+    <div class="mb-4 d-flex justify-content-between align-items-center">
+        <div>
+            <h3 class="fw-bold m-0 text-dark"><i class="bi bi-receipt me-2 text-primary"></i>Panel de Ventas y Pedidos</h3>
+            <p class="text-muted small m-0">Gestiona las aprobaciones con sus facturas o rechaza pagos dejando notas a tus clientes.</p>
+        </div>
     </div>
 
     <?php
-    if(!empty($_SESSION['flash_error'])){ echo "<div class='alert alert-danger shadow-sm border-0'><i class='bi bi-exclamation-circle me-2'></i>".$_SESSION['flash_error']."</div>"; unset($_SESSION['flash_error']); }
-    if(!empty($_SESSION['flash_success'])){ echo "<div class='alert alert-success shadow-sm border-0'><i class='bi bi-check-circle me-2'></i>".$_SESSION['flash_success']."</div>"; unset($_SESSION['flash_success']); }
+    if(!empty($_SESSION['flash_error'])){ echo "<div class='alert alert-danger shadow-sm border-0 mb-4'><i class='bi bi-exclamation-triangle-fill me-2'></i>".$_SESSION['flash_error']."</div>"; unset($_SESSION['flash_error']); }
+    if(!empty($_SESSION['flash_success'])){ echo "<div class='alert alert-success shadow-sm border-0 mb-4'><i class='bi bi-check-circle-fill me-2'></i>".$_SESSION['flash_success']."</div>"; unset($_SESSION['flash_success']); }
     ?>
 
-    <div class="table-container">
-        <table class="table table-hover mb-0 align-middle">
-            <thead class="bg-light">
-                <tr class="text-secondary small text-uppercase">
-                    <th class="ps-4">ID</th>
-                    <th>Producto</th>
-                    <th>Cliente</th>
-                    <th>Estado</th>
-                    <th>Acciones</th>
-                </tr>
-            </thead>
-            <tbody>
-                <?php if($ordersRes->num_rows === 0): ?>
-                    <tr><td colspan="5" class="text-center py-5 text-muted">No hay pedidos registrados.</td></tr>
-                <?php else: while($order = $ordersRes->fetch_assoc()): ?>
-                    <tr>
-                        <td class="ps-4 fw-bold">#<?= $order['id'] ?></td>
-                        <td><?= htmlspecialchars($order['product_name']) ?></td>
-                        <td><span class="text-muted"><?= htmlspecialchars($order['buyer_name']) ?></span></td>
-                        <td>
-                            <?php 
-                                $statusClass = $order['status'] === 'pagado' ? 'bg-success text-white' : ($order['status'] === 'rechazado' ? 'bg-danger text-white' : 'bg-warning text-dark');
-                                echo "<span class='badge badge-status $statusClass'>".ucfirst($order['status'])."</span>";
-                            ?>
-                        </td>
-                        <td style="width: 320px;" class="pe-4 py-3">
-                            <?php if($order['status'] !== 'pagado' && $order['status'] !== 'rechazado'): ?>
-                                <form method="POST" enctype="multipart/form-data" class="bg-white p-3 rounded-3 border shadow-sm">
-                                    <input type="hidden" name="order_id" value="<?= $order['id'] ?>">
+    <div class="orders-table-container">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0 align-middle">
+                <thead class="table-light">
+                    <tr class="text-secondary small text-uppercase">
+                        <th class="ps-4">ID / Fecha</th>
+                        <th>Producto / Cant.</th>
+                        <th>Información del Cliente</th>
+                        <th>Comprobante</th>
+                        <th>Estado</th>
+                        <th class="text-center pe-4">Acciones de Gestión</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <?php if($ordersRes->num_rows === 0): ?>
+                        <tr><td colspan="6" class="text-center py-5 text-muted">No hay pedidos registrados en tu tienda.</td></tr>
+                    <?php else: while($order = $ordersRes->fetch_assoc()): 
+                        $totalLine = !empty($order['total_price']) ? (float)$order['total_price'] : ((float)$order['product_price'] * (int)$order['quantity']);
+                    ?>
+                        <tr>
+                            <!-- ID y Fecha -->
+                            <td class="ps-4">
+                                <span class="fw-bold text-primary">#<?= $order['id'] ?></span>
+                                <div class="text-muted" style="font-size: 0.75rem;"><?= date("d/m/Y H:i", strtotime($order['created_at'])) ?></div>
+                            </td>
+
+                            <!-- Producto -->
+                            <td>
+                                <span class="fw-semibold d-block text-dark"><?= htmlspecialchars($order['product_name']) ?></span>
+                                <span class="badge bg-secondary-subtle text-secondary small">Cant: x<?= (int)$order['quantity'] ?></span>
+                                <span class="text-success fw-bold small d-block">$<?= number_format($totalLine, 2) ?></span>
+                            </td>
+
+                            <!-- Información del Cliente -->
+                            <td style="min-width: 220px;">
+                                <div class="client-info-box">
+                                    <div class="fw-bold text-dark mb-1"><i class="bi bi-person-fill me-1 text-primary"></i><?= htmlspecialchars($order['buyer_name'] ?? 'Cliente Anónimo') ?></div>
+                                    <div class="text-muted small"><i class="bi bi-envelope me-1"></i><?= htmlspecialchars($order['buyer_email'] ?? 'S/C') ?></div>
+                                    <div class="text-muted small"><i class="bi bi-phone me-1"></i><?= htmlspecialchars($order['buyer_phone'] ?? 'No registrado') ?></div>
+                                    <div class="text-muted small"><i class="bi bi-card-heading me-1"></i>Cédula: <?= htmlspecialchars($order['buyer_cedula'] ?? 'No registrada') ?></div>
+                                </div>
+                            </td>
+
+                            <!-- Comprobante -->
+                            <td>
+                                <?php if(!empty($order['payment_proof'])): ?>
+                                    <img src="uploads/payments/<?= htmlspecialchars($order['payment_proof']) ?>" 
+                                         class="proof-thumb shadow-sm" 
+                                         alt="Comprobante" 
+                                         data-bs-toggle="modal" 
+                                         data-bs-target="#proofModal<?= $order['id'] ?>"
+                                         title="Haz clic para ver en grande">
                                     
-                                    <div class="invoice-upload text-center mb-3 rounded p-2">
-                                        <div id="icon-<?= $order['id'] ?>"><i class="bi bi-file-earmark-pdf fs-4 text-primary"></i></div>
-                                        <small class="d-block text-primary fw-bold" id="label-<?= $order['id'] ?>">Subir Factura Obligatoria</small>
-                                        <input type="file" name="invoice" required onchange="updateFileLabel(this, <?= $order['id'] ?>)">
+                                    <div class="modal fade" id="proofModal<?= $order['id'] ?>" tabindex="-1" aria-hidden="true">
+                                        <div class="modal-dialog modal-dialog-centered modal-lg">
+                                            <div class="modal-content border-0 shadow-lg" style="border-radius: 15px;">
+                                                <div class="modal-header border-0 pb-0">
+                                                    <h5 class="modal-title fw-bold">Comprobante de Pago - Pedido #<?= $order['id'] ?></h5>
+                                                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                                </div>
+                                                <div class="modal-body text-center p-4">
+                                                    <?php if(pathinfo($order['payment_proof'], PATHINFO_EXTENSION) === 'pdf'): ?>
+                                                        <a href="uploads/payments/<?= $order['payment_proof'] ?>" target="_blank" class="btn btn-primary">Abrir PDF en pestaña nueva</a>
+                                                    <?php else: ?>
+                                                        <img src="uploads/payments/<?= htmlspecialchars($order['payment_proof']) ?>" class="img-fluid rounded shadow" style="max-height: 70vh;">
+                                                    <?php endif; ?>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                <?php else: ?>
+                                    <span class="badge bg-warning-subtle text-warning small">Sin comprobante</span>
+                                <?php endif; ?>
+                            </td>
+
+                            <!-- Estado -->
+                            <td>
+                                <?php 
+                                    $st = $order['status'];
+                                    echo "<span class='badge px-3 py-2 rounded-pill fw-bold text-uppercase ".match($st){'pagado'=>'bg-success text-white','rechazado'=>'bg-danger text-white',default=>'bg-warning text-dark'}."' style='font-size: 0.7rem;'>".str_replace('_', ' ', $st)."</span>";
+                                ?>
+                            </td>
+
+                            <!-- Acciones separadas (Aprobar con factura vs Rechazar con nota) -->
+                            <td style="width: 290px;" class="pe-4 py-3">
+                                <?php if($st !== 'pagado' && $st !== 'rechazado'): ?>
+                                    
+                                    <!-- 1. Formulario exclusivo para APROBAR (pide factura obligatoria) -->
+                                    <form method="POST" enctype="multipart/form-data" class="bg-light p-2 rounded-3 border shadow-sm mb-2">
+                                        <input type="hidden" name="order_id" value="<?= $order['id'] ?>">
+                                        <input type="hidden" name="action" value="approve">
+                                        
+                                        <div class="invoice-upload-box mb-2" id="uploadBox-<?= $order['id'] ?>">
+                                            <div id="icon-<?= $order['id'] ?>"><i class="bi bi-file-earmark-pdf fs-5 text-primary"></i></div>
+                                            <span class="d-block text-primary fw-bold small" id="label-<?= $order['id'] ?>">Subir Factura para Aprobar</span>
+                                            <input type="file" name="invoice" required accept="image/*,.pdf" onchange="updateFileLabel(this, <?= $order['id'] ?>)">
+                                        </div>
+
+                                        <button type="submit" class="btn btn-success btn-sm w-100 fw-bold shadow-sm">
+                                            <i class="bi bi-check-lg me-1"></i> Aprobar Pedido
+                                        </button>
+                                    </form>
+
+                                    <!-- 2. Formulario exclusivo para RECHAZAR (con motivo opcional, sin factura) -->
+                                    <button type="button" class="btn btn-outline-danger btn-sm w-100" data-bs-toggle="modal" data-bs-target="#rejectModal<?= $order['id'] ?>">
+                                        <i class="bi bi-x-lg me-1"></i> Rechazar Pedido
+                                    </button>
+
+                                    <!-- Modal de Rechazo con Nota Personalizada -->
+                                    <div class="modal fade" id="rejectModal<?= $order['id'] ?>" tabindex="-1" aria-hidden="true">
+                                        <div class="modal-dialog modal-dialog-centered">
+                                            <div class="modal-content border-0 shadow-lg" style="border-radius: 15px;">
+                                                <form method="POST">
+                                                    <input type="hidden" name="order_id" value="<?= $order['id'] ?>">
+                                                    <input type="hidden" name="action" value="reject">
+                                                    
+                                                    <div class="modal-header border-0 pb-0">
+                                                        <h5 class="modal-title fw-bold text-danger"><i class="bi bi-exclamation-octagon me-2"></i>Rechazar Pedido #<?= $order['id'] ?></h5>
+                                                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                                    </div>
+                                                    <div class="modal-body text-start">
+                                                        <p class="text-muted small">Indícale al cliente el motivo por el cual estás rechazando este pago. Esta nota le llegará en su notificación.</p>
+                                                        <div class="mb-3">
+                                                            <label class="form-label fw-bold small">Motivo del rechazo:</label>
+                                                            <textarea name="rejection_reason" class="form-control" rows="3" placeholder="Ej: El monto transferido no coincide con el total de la compra o el comprobante está ilegible..." required>El pago no pudo ser verificado en nuestra cuenta bancaria.</textarea>
+                                                        </div>
+                                                    </div>
+                                                    <div class="modal-footer border-0 pt-0">
+                                                        <button type="button" class="btn btn-light btn-sm" data-bs-dismiss="modal">Cancelar</button>
+                                                        <button type="submit" class="btn btn-danger btn-sm fw-bold px-3">Confirmar Rechazo</button>
+                                                    </div>
+                                                </form>
+                                            </div>
+                                        </div>
                                     </div>
 
-                                    <div class="d-flex gap-2">
-                                        <button type="submit" name="action" value="approve" class="btn btn-primary btn-sm flex-grow-1 shadow-sm">
-                                            Aprobar Pedido
-                                        </button>
-                                        <button type="submit" name="action" value="reject" class="btn btn-outline-secondary btn-sm" onclick="return confirm('¿Rechazar pedido?')">
-                                            Rechazar
-                                        </button>
+                                <?php else: ?>
+                                    <div class="text-center">
+                                        <?php if(!empty($order['invoice_pdf'])): ?>
+                                            <a href="uploads/invoices/<?= $order['invoice_pdf'] ?>" target="_blank" class="btn btn-sm btn-outline-primary w-100 fw-semibold mb-1">
+                                                <i class="bi bi-file-earmark-text me-1"></i> Ver Factura Emitida
+                                            </a>
+                                        <?php endif; ?>
+                                        <small class="text-muted d-block font-monospace" style="font-size: 0.75rem;">Proceso finalizado</small>
                                     </div>
-                                </form>
-                            <?php else: ?>
-                                <div class="text-center">
-                                    <?php if(!empty($order['invoice_pdf'])): ?>
-                                        <a href="uploads/invoices/<?= $order['invoice_pdf'] ?>" target="_blank" class="btn btn-sm btn-light border w-100">
-                                            <i class="bi bi-eye me-1"></i> Ver Factura
-                                        </a>
-                                    <?php else: ?>
-                                        <span class="text-muted small">Sin acciones pendientes</span>
-                                    <?php endif; ?>
-                                </div>
-                            <?php endif; ?>
-                        </td>
-                    </tr>
-                <?php endwhile; endif; ?>
-            </tbody>
-        </table>
+                                <?php endif; ?>
+                            </td>
+                        </tr>
+                    <?php endwhile; endif; ?>
+                </tbody>
+            </table>
+        </div>
     </div>
 
     <script>
     function updateFileLabel(input, id) {
         const label = document.getElementById('label-' + id);
         const icon = document.getElementById('icon-' + id);
+        const box = document.getElementById('uploadBox-' + id);
         if (input.files && input.files[0]) {
-            label.innerText = "Archivo listo";
-            label.classList.replace('text-primary', 'text-success');
-            icon.innerHTML = '<i class="bi bi-check-circle-fill fs-4 text-success"></i>';
+            label.innerText = "¡Factura lista!";
+            label.className = "d-block text-success fw-bold small";
+            icon.innerHTML = '<i class="bi bi-check-circle-fill fs-5 text-success"></i>';
+            box.style.borderColor = '#198754';
+            box.style.background = '#fcfdef';
         }
     }
     </script>
-    <?php
-    }?>
+<?php
+}?>
 
 
     

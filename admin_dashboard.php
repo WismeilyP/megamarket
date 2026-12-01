@@ -42,32 +42,64 @@ if(isset($_GET['read_msg'])){
     exit;
 }
 
+// --- ACTUALIZAR TASA BCV ---
+// --- ACTUALIZAR O SINCRONIZAR TASA BCV ---
+if($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['sync_bcv_now'])){
+    $liveRate = fetchLiveBcvRate();
+    if($liveRate !== null){
+        $stmtRate = $conn->prepare("INSERT INTO settings (setting_key, setting_value) VALUES ('bcv_rate', ?) ON DUPLICATE KEY UPDATE setting_value = VALUES(setting_value), updated_at = NOW()");
+        $rateStr = number_format($liveRate, 2, '.', '');
+        $stmtRate->bind_param("s", $rateStr);
+        $stmtRate->execute();
+        $stmtRate->close();
+        header("Location: admin_dashboard.php?page=dashboard&rate_updated=api");
+        exit;
+    }
+    header("Location: admin_dashboard.php?page=dashboard&rate_error=1");
+    exit;
+}
+
+if($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['update_bcv_rate'])){
+    $new_rate = (float)str_replace(',', '.', $_POST['bcv_rate']);
+    if($new_rate > 0){
+        $stmtRate = $conn->prepare("INSERT INTO settings (setting_key, setting_value) VALUES ('bcv_rate', ?) ON DUPLICATE KEY UPDATE setting_value = VALUES(setting_value), updated_at = NOW()");
+        $rateStr = number_format($new_rate, 2, '.', '');
+        $stmtRate->bind_param("s", $rateStr);
+        $stmtRate->execute();
+        $stmtRate->close();
+    }
+    header("Location: admin_dashboard.php?page=dashboard&rate_updated=1");
+    exit;
+}
+
 /**
  * FUNCIÓN DE AYUDA PARA LIMPIAR RUTAS DE IMÁGENES
- * Esta función elimina rutas absolutas de Windows y asegura que apunte a /uploads/
+ * @param string $ruta_sucia Ruta desde la DB
+ * @param string $tipo 'product' o 'avatar'
  */
-function limpiarRutaImagen($ruta_sucia) {
-    if (empty($ruta_sucia)) return 'uploads/default_product.png';
+function limpiarRutaImagen($ruta_sucia, $tipo = 'product') {
+    $default = ($tipo === 'avatar') ? 'img/avatar.jpg' : 'uploads/default_product.png';
     
-    // 1. Convertir barras invertidas de Windows a barras normales
-    $ruta = str_replace('\\', '/', $ruta_sucia);
+    if (empty($ruta_sucia)) return $default;
     
-    // 2. Si contiene 'marketplace/', nos quedamos solo con lo que sigue
-    if (strpos($ruta, 'marketplace/') !== false) {
-        $partes = explode('marketplace/', $ruta);
-        $ruta = end($partes);
-    }
+    // Extraer solo el nombre del archivo (evita problemas de rutas de Windows)
+    $nombre_archivo = basename($ruta_sucia);
     
-    // 3. Quitar barras sobrantes al inicio
-    $ruta = ltrim($ruta, '/');
-    
-    // 4. Si el nombre del archivo no tiene 'uploads/' al principio, se lo agregamos
-    if (strpos($ruta, 'uploads/') === false && !empty($ruta)) {
-        $ruta = 'uploads/' . $ruta;
+    // Definir carpetas posibles
+    $carpeta = ($tipo === 'avatar') ? 'uploads/avatars/' : 'uploads/';
+    $ruta_final = $carpeta . $nombre_archivo;
+
+    // Verificar si el archivo existe físicamente
+    if (file_exists(__DIR__ . '/' . $ruta_final)) {
+        return $ruta_final;
+    } 
+    // Si no existe con la ruta construida, probar la ruta original (limpiando barras)
+    $ruta_original_limpia = str_replace(['\\', 'C:/xampp/htdocs/marketplace/'], ['/', ''], $ruta_sucia);
+    if (file_exists(__DIR__ . '/' . $ruta_original_limpia)) {
+        return $ruta_original_limpia;
     }
 
-    // 5. Verificar si el archivo existe, si no, placeholder
-    return (file_exists($ruta)) ? $ruta : 'uploads/default_product.png';
+    return $default;
 }
 ?>
 <!DOCTYPE html>
@@ -159,6 +191,27 @@ function limpiarRutaImagen($ruta_sucia) {
                     </div>
                 <?php endforeach; ?>
             </div>
+
+            <div class="card p-4 mt-4 shadow-sm" style="max-width: 450px;">
+                <h5 class="fw-bold mb-2"><i class="bi bi-currency-exchange text-primary me-2"></i>Tasa de Cambio (BCV)</h5>
+                <p class="text-muted small mb-3">Actualiza el valor del dólar en Bolívares para recalcular todos los precios de la tienda automáticamente.</p>
+                <?php if(isset($_GET['rate_updated'])): ?>
+                    <div class="alert alert-success py-2 small">Tasa BCV actualizada correctamente.</div>
+                <?php endif; ?>
+                <form method="POST" class="d-flex gap-2">
+                    <div class="input-group">
+                        <span class="input-group-text fw-bold">Bs.</span>
+                        <input type="number" step="0.01" min="1" name="bcv_rate" class="form-control" value="<?php echo htmlspecialchars($BCV_RATE); ?>" required>
+                    </div>
+                    <button type="submit" name="update_bcv_rate" class="btn btn-primary fw-bold px-4">Guardar</button>
+                </form>
+                <form method="POST" class="mt-2">
+                    <button type="submit" name="sync_bcv_now" class="btn btn-outline-success btn-sm w-100 fw-semibold">
+                        <i class="bi bi-arrow-repeat me-1"></i> Sincronizar tasa oficial BCV en vivo
+                    </button>
+                </form>
+                
+            </div>
         <?php }
 
         // ---------------- USUARIOS ----------------
@@ -200,9 +253,9 @@ function limpiarRutaImagen($ruta_sucia) {
                 $pass = password_hash($_POST['password'], PASSWORD_DEFAULT);
                 $b_name = $conn->real_escape_string($_POST['business_name']);
                 
-                $image_path = "uploads/default_shop.png";
+                $image_path = "uploads/avatars/default_shop.png";
                 if(!empty($_FILES['image']['name'])){
-                    $target_dir = "uploads/";
+                    $target_dir = "uploads/avatars/";
                     if(!is_dir($target_dir)) mkdir($target_dir, 0777, true);
                     $file_ext = pathinfo($_FILES["image"]["name"], PATHINFO_EXTENSION);
                     $file_name = "shop_" . time() . "." . $file_ext;
@@ -235,10 +288,11 @@ function limpiarRutaImagen($ruta_sucia) {
                         </thead>
                         <tbody>
                             <?php while($s = $sellers->fetch_assoc()): 
-                                $foto_seller = limpiarRutaImagen($s['profile_image']);
+                                // Cambio aquí: usamos 'avatar' como segundo parámetro
+                                $foto_seller = limpiarRutaImagen($s['profile_image'], 'avatar');
                             ?>
                             <tr>
-                                <td><img src="<?php echo $foto_seller; ?>" class="img-preview-sm"></td>
+                                <td><img src="<?php echo $foto_seller; ?>" class="img-preview-sm" onerror="this.src='img/avatar.jpg'"></td>
                                 <td><strong><?php echo htmlspecialchars($s['business_name']); ?></strong></td>
                                 <td><?php echo htmlspecialchars($s['name']); ?></td>
                                 <td><?php echo htmlspecialchars($s['email']); ?></td>
@@ -282,10 +336,10 @@ function limpiarRutaImagen($ruta_sucia) {
                         <thead><tr><th>Imagen</th><th>Producto</th><th>Precio</th><th>Stock</th></tr></thead>
                         <tbody>
                             <?php while($p=$prods->fetch_assoc()): 
-                                $foto_p = limpiarRutaImagen($p['image']); 
+                                $foto_p = limpiarRutaImagen($p['image'], 'product'); 
                             ?>
                             <tr>
-                                <td><img src="<?php echo $foto_p; ?>?v=<?php echo time(); ?>" class="img-preview-sm"></td>
+                                <td><img src="<?php echo $foto_p; ?>?v=<?php echo time(); ?>" class="img-preview-sm" onerror="this.src='uploads/default_product.png'"></td>
                                 <td><?php echo htmlspecialchars($p['name']); ?></td>
                                 <td>$<?php echo number_format($p['price'], 2); ?></td>
                                 <td><?php echo $p['stock']; ?></td>
@@ -310,15 +364,25 @@ function limpiarRutaImagen($ruta_sucia) {
                         </thead>
                         <tbody>
                             <?php while($p = $products->fetch_assoc()): 
-                                // Corregido para usar la columna 'image' que vimos en tu phpMyAdmin
-                                $foto_final = limpiarRutaImagen($p['image']);
+                                $foto_final = limpiarRutaImagen($p['image'], 'product');
                             ?>
                             <tr>
-                                <td>
-                                    <img src="<?php echo $foto_final; ?>?v=<?php echo time(); ?>" 
-                                         class="img-preview-sm" 
-                                         onerror="this.src='https://placehold.co/50x50?text=Error'">
-                                </td>
+                               
+  <td>
+    <?php 
+        // 1. Extraemos el nombre usando la variable correcta del bucle ($p)
+        $rawImg = trim($p['image'] ?? ''); 
+        
+        // 2. Filtro inteligente: ¿Es URL externa o archivo local?
+        $imgSrc = !empty($rawImg) 
+            ? (str_starts_with($rawImg, 'http') ? $rawImg : 'uploads/' . ltrim($rawImg, '/')) 
+            : 'https://via.placeholder.com/50?text=Sin+Foto';
+    ?>
+    <img src="<?php echo htmlspecialchars($imgSrc); ?>" 
+         class="img-preview-sm shadow-sm" 
+         style="width: 50px; height: 50px; object-fit: cover; border-radius: 8px;"
+         onerror="this.src='https://via.placeholder.com/50?text=Error'">
+</td>
                                 <td><?php echo htmlspecialchars($p['name']); ?></td>
                                 <td><span class="badge bg-secondary"><?php echo htmlspecialchars($p['business_name'] ?? 'S/V'); ?></span></td>
                                 <td>$<?php echo number_format($p['price'], 2); ?></td>
@@ -357,7 +421,11 @@ function limpiarRutaImagen($ruta_sucia) {
                                         <span class="badge bg-light text-dark border">Leído</span>
                                     <?php endif; ?>
                                 </td>
-                                <td><?php echo htmlspecialchars($m['name']); ?><br><small><?php echo htmlspecialchars($m['email']); ?></small></td>
+                                <td>
+                                    <?php echo htmlspecialchars($m['name']); ?><br>
+                                    <small class="text-muted"><i class="bi bi-envelope"></i> <?php echo htmlspecialchars($m['email']); ?></small><br>
+                                    <small class="text-primary"><i class="bi bi-telephone"></i> <?php echo htmlspecialchars($m['phone'] ?? 'No provisto'); ?></small>
+                                </td>
                                 <td><?php echo htmlspecialchars($m['subject']); ?></td>
                                 <td><?php echo date('d/m/Y H:i', strtotime($m['created_at'])); ?></td>
                                 <td>
@@ -372,14 +440,16 @@ function limpiarRutaImagen($ruta_sucia) {
                             
                             <div class="modal fade" id="modalMsg<?php echo $m['id']; ?>" tabindex="-1">
                                 <div class="modal-dialog">
-                                    <div class="modal-content">
-                                        <div class="modal-header">
+                                    <div class="modal-content text-dark fw-normal"> <div class="modal-header">
                                             <h5 class="modal-title">Mensaje de <?php echo htmlspecialchars($m['name']); ?></h5>
                                             <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
                                         </div>
                                         <div class="modal-body">
                                             <p><strong>Asunto:</strong> <?php echo htmlspecialchars($m['subject']); ?></p>
+                                            <p><strong>Email:</strong> <?php echo htmlspecialchars($m['email']); ?></p>
+                                            <p><strong>Teléfono:</strong> <?php echo htmlspecialchars($m['phone'] ?? 'No provisto'); ?></p>
                                             <hr>
+                                            <p><strong>Mensaje:</strong></p>
                                             <p style="white-space: pre-wrap;"><?php echo htmlspecialchars($m['message']); ?></p>
                                         </div>
                                         <div class="modal-footer">
@@ -396,7 +466,7 @@ function limpiarRutaImagen($ruta_sucia) {
                     </table>
                 </div>
             </div>
-        <?php }
+        <?php } 
 
         // ---------------- ESTADÍSTICAS ----------------
         if($page=='stats'){
@@ -456,7 +526,6 @@ function limpiarRutaImagen($ruta_sucia) {
 </div>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
 <?php 
-// Solo incluir si el archivo existe para evitar errores
 if(file_exists("inc/welcome_modal.php")) include "inc/welcome_modal.php"; 
 ?>
 </body>

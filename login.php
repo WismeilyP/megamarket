@@ -180,6 +180,71 @@ body {
     .login-card { flex-direction: column; }
     .login-side { padding: 40px; text-align: center; align-items: center; }
 }
+
+/* =========================================
+   ADAPTACIÓN DARK MODE PARA EL LOGIN Y REGISTRO
+   ========================================= */
+
+/* Fondo del lado del formulario */
+[data-bs-theme="dark"] .login-form-wrap {
+    background-color: #1e1e1e !important;
+}
+
+/* Títulos y textos principales */
+[data-bs-theme="dark"] .form-title {
+    color: #f8f9fa !important;
+}
+
+/* Subtítulos y textos pequeños (como el 'Mantener sesión iniciada') */
+[data-bs-theme="dark"] .form-sub,
+[data-bs-theme="dark"] .form-label,
+[data-bs-theme="dark"] .text-muted {
+    color: #adb5bd !important;
+}
+
+/* Las cajas de los inputs (Correo y Contraseña) */
+[data-bs-theme="dark"] .form-control {
+    background-color: #2b2b2b !important;
+    border-color: #444 !important;
+    color: #f8f9fa !important;
+}
+
+/* Efecto al hacer clic en los inputs */
+[data-bs-theme="dark"] .form-control:focus {
+    border-color: #0d6efd !important;
+    box-shadow: 0 0 0 4px rgba(13, 110, 253, 0.25) !important;
+}
+
+/* El botón del ojito para ver la contraseña */
+[data-bs-theme="dark"] .toggle-pass {
+    color: #adb5bd !important;
+}
+[data-bs-theme="dark"] .toggle-pass:hover {
+    color: #f8f9fa !important;
+}
+
+/* Enlace de ¿Olvidaste tu contraseña? */
+[data-bs-theme="dark"] .login-form-wrap a[href="forgot_password.php"] {
+    color: #6ea8fe !important; /* Azul más claro para que resalte en el fondo negro */
+}
+
+/* Botón de Iniciar Sesión */
+[data-bs-theme="dark"] .btn-primary {
+    background-color: #0d6efd !important;
+    color: #fff !important;
+}
+
+/* Botón de Crear cuenta nueva (Transparente) */
+[data-bs-theme="dark"] .btn-ghost {
+    background-color: transparent !important;
+    border-color: #444 !important;
+    color: #e0e0e0 !important;
+}
+
+[data-bs-theme="dark"] .btn-ghost:hover {
+    background-color: #2b2b2b !important;
+    color: #fff !important;
+}
 </style>
 
 <div class="login-wrap">

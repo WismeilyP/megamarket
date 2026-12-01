@@ -2,24 +2,27 @@
 include "db.php";
 if (session_status() == PHP_SESSION_NONE) session_start();
 
-// Lógica de contacto mejorada con Teléfono
+// Lógica de contacto mejorada
 $msg_status = null;
-if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['send_contact'])) {
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && (isset($_POST['send_contact']) || isset($_POST['name']))) {
     $name = mysqli_real_escape_string($conn, $_POST['name']);
     $email = mysqli_real_escape_string($conn, $_POST['email']);
-    $phone = mysqli_real_escape_string($conn, $_POST['phone']); // Nuevo campo
+    $phone = mysqli_real_escape_string($conn, $_POST['phone']); 
     $subject = mysqli_real_escape_string($conn, $_POST['subject']);
     $message = mysqli_real_escape_string($conn, $_POST['message']);
 
-    // Agregamos el campo 'phone' a la consulta
-    $sql = "INSERT INTO admin_messages (name, email, phone, subject, message) VALUES ('$name', '$email', '$phone', '$subject', '$message')";
-    
-    try {
-        if($conn->query($sql)) {
-            $msg_status = "success";
+    // Verificamos que los campos no estén vacíos
+    if(!empty($name) && !empty($email)) {
+        $sql = "INSERT INTO admin_messages (name, email, phone, subject, message) VALUES ('$name', '$email', '$phone', '$subject', '$message')";
+        
+        try {
+            if($conn->query($sql)) {
+                $msg_status = "success";
+            }
+        } catch (Exception $e) {
+            // Si la columna 'phone' no existe en tu DB de Railway, esto fallará.
+            $msg_status = "error";
         }
-    } catch (mysqli_sql_exception $e) {
-        $msg_status = "error";
     }
 }
 
@@ -110,7 +113,7 @@ $res_prod = $conn->query("SELECT * FROM products ORDER BY RAND() LIMIT 4");
 <nav class="navbar navbar-expand-lg navbar-dark fixed-top">
     <div class="container">
         <a class="navbar-brand" href="landing.php">
-            <img src="img/logo.png" alt="Logo" height="60" style="">
+            <img src="img/logo.png" alt="Logo" height="60">
         </a>
         <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
             <span class="navbar-toggler-icon"></span>
@@ -205,7 +208,7 @@ $res_prod = $conn->query("SELECT * FROM products ORDER BY RAND() LIMIT 4");
             <div class="col-lg-6" id="contacto">
                 <div class="card p-4 shadow-lg border-0 rounded-4" style="background: var(--light);">
                     <h4 class="fw-bold mb-4 text-center">Solicita tu acceso Vendedor</h4>
-                    <form method="POST">
+                    <form action="landing.php" method="POST">
                         <div class="row g-3">
                             <div class="col-md-12">
                                 <input type="text" name="name" class="form-control" placeholder="Nombre completo o del negocio" required>
@@ -278,6 +281,15 @@ $res_prod = $conn->query("SELECT * FROM products ORDER BY RAND() LIMIT 4");
         title: '¡Recibido!',
         text: 'Tu solicitud ha sido enviada con éxito. Pronto te contactaremos.',
         icon: 'success',
+        confirmButtonColor: '#0b2545'
+    });
+</script>
+<?php elseif($msg_status === 'error'): ?>
+<script>
+    Swal.fire({
+        title: 'Error',
+        text: 'No se pudo enviar el mensaje. Verifica la base de datos.',
+        icon: 'error',
         confirmButtonColor: '#0b2545'
     });
 </script>

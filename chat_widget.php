@@ -41,6 +41,44 @@ $is_vendedor = ($_SESSION['role'] == 'vendedor' || $_SESSION['role'] == 'admin')
     #chat-form { display: flex; padding: 10px; border-top: 1px solid #eee; background: white; border-radius: 0 0 12px 12px; }
     #chat-form input { flex: 1; padding: 8px 12px; border: 1px solid #ddd; border-radius: 20px; outline: none; }
     #chat-form button { background: #0b2545; color: white; border: none; padding: 5px 15px; margin-left: 5px; border-radius: 20px; cursor: pointer; }
+
+
+    [data-bs-theme="dark"] #chat-messages {
+    background: #121212;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+[data-bs-theme="dark"] #chat-messages {
+    background: #121212;
+}
+[data-bs-theme="dark"] .search-box {
+    padding: 10px;
+    border-bottom: 1px solid #000000;
+    background: #1e1e1e;
+}
+[data-bs-theme="dark"] #chat-form {
+    display: flex;
+    padding: 10px;
+    border-top: 1px solid #FF9800;
+    background: #1e1e1e;
+    border-radius: 0 0 12px 12px;
+}
+[data-bs-theme="dark"] .mine
+{
+    background: #0d6efd;
+}
+[data-bs-theme="dark"] #chat-form button {
+    background: #FF9800;
+    color: white;
+    border: none;
+    padding: 5px 15px;
+    margin-left: 5px;
+    border-radius: 20px;
+    cursor: pointer;
+}
+    
+
 </style>
 
 <div id="chat-widget-container">
@@ -160,4 +198,24 @@ setInterval(() => {
     loadMessages();
     if(<?php echo $is_vendedor ? 'true' : 'false'; ?>) loadInbox();
 }, 4000);
+
+// Función global para abrir el widget de chat automáticamente desde cualquier notificación
+window.openChatWithUser = function(sellerId, sellerName) {
+    const body = document.getElementById('chat-body');
+    const icon = document.getElementById('chat-status-icon');
+    
+    // 1. Forzar a que el widget se abra si está cerrado
+    if (body.style.display !== 'flex') {
+        body.style.display = 'flex';
+        icon.innerText = '▼';
+        if(typeof loadInbox === 'function' && <?php echo $is_vendedor ? 'true' : 'false'; ?>) {
+            loadInbox();
+        }
+    }
+    
+    // 2. Seleccionar automáticamente al vendedor e iniciar el chat
+    if (typeof selectUser === 'function') {
+        selectUser(sellerId, sellerName);
+    }
+};
 </script>

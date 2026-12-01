@@ -14,6 +14,15 @@ a
 }
 
 
+.main-carousel {
+    border-radius: 12px;
+    overflow: hidden;
+    height: 422px !important;
+    min-height: 420px;
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.06);
+}
+
+
 .hero-home h1  
 {
     
@@ -134,8 +143,8 @@ a
 /* envoltorio imagen para recorte y zoom */
 .div-productos .card .card-img-top {
   width: 100%;
-  padding-top: 2em;
-  padding-bottom: .5em;
+  padding-top: 0em;
+  padding-bottom: 0em;
   height: 240px;              /* ajusta alto si quieres */
   object-fit: cover;
   display: block;
@@ -220,6 +229,29 @@ a
   }
 }
 
+@media (max-width: 600px)
+{
+div#mainNavContent {
+    width: 100%;
+    box-sizing: border-box;
+}
+.search-btn-custom {
+    position: absolute;
+    background: #0d6efd !important;
+    color: white !important;
+    border-radius: 50% !important;
+    width: 34px !important;
+    height: 34px !important;
+    border: none !important;
+    display: flex !important;
+    align-items: center;
+    justify-content: center;
+    padding: 0 !important;
+    margin: 0 !important;
+    right: 18px;
+}
+}
+
 /* small tweaks: evitar salto en cards de diferentes alturas */
 .div-productos .card { min-height: 420px; } /* ajusta según tu contenido/alto imagen */
 
@@ -242,4 +274,117 @@ a
 
 
 /* PAGINA DEL LOGIN */
+
+/* =========================================
+   ADAPTACIONES PARA EL MODO OSCURO
+   ========================================= */
+[data-bs-theme="dark"] body {
+    background-color: #121212;
+}
+
+/* Ajuste de la barra de búsqueda */
+[data-bs-theme="dark"] .search-container-custom {
+    background: #2b2b2b;
+    border-color: #444;
+}
+
+[data-bs-theme="dark"] .search-container-custom input,
+[data-bs-theme="dark"] .search-container-custom select {
+    color: #e0e0e0 !important;
+}
+
+[data-bs-theme="dark"] .search-container-custom select option {
+    background: #2b2b2b;
+    color: #e0e0e0;
+}
+
+/* Ajuste de las tarjetas de productos */
+[data-bs-theme="dark"] .div-productos .card {
+    background: #1e1e1e;
+    border: 1px solid #333;
+}
+
+[data-bs-theme="dark"] .div-productos .card-title,
+[data-bs-theme="dark"] .div-productos .card-body > p.mt-auto strong,
+[data-bs-theme="dark"] .div-productos .mp-price,
+[data-bs-theme="dark"] .div-productos .card .price-highlight {
+    color: #f8f9fa; /* Blanco brillante para destacar precios y títulos */
+}
+
+[data-bs-theme="dark"] .div-productos .card .btn {
+    background: #0d6efd; /* Azul para resaltar sobre fondo oscuro */
+}
+
+[data-bs-theme="dark"] .div-productos .card .btn:hover {
+    background: #0b5ed7;
+}
+
+/* =========================================
+   NUEVOS AJUSTES DARK MODE (Features y Navbar)
+   ========================================= */
+
+/* 1. Oscurecer el Menú de Navegación */
+[data-bs-theme="dark"] nav#mainNavbar {
+    background-color: #0a0a0a !important; /* Negro profundo */
+    border-bottom: 1px solid #222;
+}
+[data-bs-theme="dark"] nav#mainNavbar.sticky {
+    background: rgba(10, 10, 10, 0.95) !important;
+}
+
+/* 2. Arreglar la franja blanca (Features Section) */
+[data-bs-theme="dark"] .features-section {
+    background-color: #121212 !important; /* Mismo fondo de la web */
+}
+[data-bs-theme="dark"] .features-border {
+    background-color: #1e1e1e !important;
+    border-color: #333 !important;
+}
+
+/* 3. Darle vida a los iconos y textos de los Features */
+[data-bs-theme="dark"] .feature-item i {
+    color: #FA8232 !important; /* Naranja MegaMarket para que los iconos resalten hermoso */
+}
+[data-bs-theme="dark"] .feature-text h6 {
+    color: #f8f9fa !important; /* Texto principal en blanco */
+}
+[data-bs-theme="dark"] .feature-text p {
+    color: #adb5bd !important; /* Texto secundario en gris claro */
+}
+
+/* Ajuste del borde separador de los features en pantallas grandes */
+@media (min-width: 992px) {
+    [data-bs-theme="dark"] .feature-item:not(:last-child) {
+        border-right-color: #333 !important;
+    }
+}
+
+[data-bs-theme="dark"] .page-title {
+    text-align: left;
+    font-size: 2rem;
+    font-weight: 700;
+    color: #67b2ed;
+    margin-bottom: 30px;
+    border-left: 5px solid #FF9800;
+    padding-left: 15px;
+}
+
+.contendedor-productos {
+    margin-top: 1em;
+    margin-bottom: 1em;
+}
+
+a.btn.btn-action.btn-back.flex-grow-1 {
+    height: max-content !important;
+    margin: auto !important;
+}
+
+.productos .carousel-item {
+    background-size: cover;
+    background-position: center;
+    position: relative;
+    height: auto !important;
+}
+
+
 

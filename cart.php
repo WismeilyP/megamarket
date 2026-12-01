@@ -112,6 +112,97 @@ include "inc/header.php";
     .product-preview img { width:80px; height:56px; }
     .cart-header { flex-direction:column; align-items:flex-start; gap:6px; }
 }
+
+
+/* =========================================
+   ADAPTACIÓN DARK MODE PARA CART.PHP (CARRITO)
+   ========================================= */
+
+/* Títulos principales y subtítulos del carrito */
+[data-bs-theme="dark"] .cart-title {
+    color: #f8f9fa !important;
+}
+
+[data-bs-theme="dark"] .cart-sub {
+    color: #adb5bd !important;
+}
+
+[data-bs-theme="dark"] .cart-page .btn-link {
+    color: #6ea8fe !important;
+}
+
+/* Tarjeta contenedora de la tabla de productos */
+[data-bs-theme="dark"] .cart-page .card {
+    background-color: #1e1e1e !important;
+    border-color: #333 !important;
+    color: #f8f9fa !important;
+}
+
+/* Filas y bordes de la tabla de productos */
+[data-bs-theme="dark"] .cart-table td {
+    border-bottom-color: #333 !important;
+    color: #f8f9fa !important;
+}
+
+[data-bs-theme="dark"] .cart-table .text-dark {
+    color: #f8f9fa !important;
+}
+
+[data-bs-theme="dark"] .cart-table .text-muted {
+    color: #adb5bd !important;
+}
+
+/* Campos de cantidad en el carrito */
+[data-bs-theme="dark"] .cart-table input[type="number"] {
+    background-color: #2b2b2b !important;
+    border-color: #444 !important;
+    color: #f8f9fa !important;
+}
+
+/* Panel lateral de Resumen del pedido */
+[data-bs-theme="dark"] .cart-summary {
+    background-color: #1e1e1e !important;
+    border: 1px solid #333 !important;
+    color: #f8f9fa !important;
+}
+
+[data-bs-theme="dark"] .cart-summary h4 {
+    color: #f8f9fa !important;
+}
+
+[data-bs-theme="dark"] .cart-summary .text-muted {
+    color: #adb5bd !important;
+}
+
+[data-bs-theme="dark"] .cart-summary .total {
+    color: #f8f9fa !important;
+}
+
+[data-bs-theme="dark"] .cart-summary hr {
+    border-color: #333 !important;
+}
+
+/* Botón de seguir comprando en el resumen (Borde secundario) */
+[data-bs-theme="dark"] .cart-summary .btn-outline-secondary {
+    color: #f8f9fa !important;
+    border-color: #444 !important;
+    background-color: transparent !important;
+}
+
+[data-bs-theme="dark"] .cart-summary .btn-outline-secondary:hover {
+    background-color: #2b2b2b !important;
+}
+
+/* Tarjeta inferior de Notas */
+[data-bs-theme="dark"] .cart-page .card.mt-3 {
+    background-color: #1e1e1e !important;
+    border-color: #333 !important;
+    color: #f8f9fa !important;
+}
+
+[data-bs-theme="dark"] .cart-page .card.mt-3 h6 {
+    color: #f8f9fa !important;
+}
 </style>
 
 <div class="container cart-page">
@@ -151,21 +242,31 @@ include "inc/header.php";
             ?>
               <tr>
                 <td>
-                  <div class="product-preview">
-                    <img src="<?php echo htmlspecialchars($imgPath); ?>" alt="<?php echo htmlspecialchars($p['name']); ?>">
-                    <div>
-                      <a href="product_view.php?id=<?php echo (int)$p['id']; ?>" class="fw-bold text-decoration-none text-dark"><?php echo htmlspecialchars($p['name']); ?></a>
-                      <div class="text-muted small mt-1"><?php echo htmlspecialchars(mb_strimwidth($p['description'] ?? '',0,80,'...')); ?></div>
-                    </div>
-                  </div>
+                  <div class="product-preview" style="display: flex; align-items: center; gap: 10px;">
+    <?php 
+        // Tomamos la imagen del producto (ajusta $p['image'] o $item['image'] según tu variable en el while del carrito)
+        $rawCartImg = trim($p['image'] ?? $item['image'] ?? '');
+        $cartImgSrc = !empty($rawCartImg) 
+            ? (str_starts_with($rawCartImg, 'http') ? $rawCartImg : 'uploads/' . ltrim($rawCartImg, '/')) 
+            : 'https://images.unsplash.com/photo-1526170375885-4d8ecf77b99f?q=80&w=600';
+    ?>
+    <img src="<?php echo htmlspecialchars($cartImgSrc); ?>" 
+         alt="<?php echo htmlspecialchars($p['name'] ?? $item['name'] ?? 'Producto'); ?>" 
+         style="width: 60px; height: 60px; object-fit: cover; border-radius: 6px; background: #f8f9fa;">
+    
+    <div>
+      <a href="product_view.php?id=<?php echo (int)($p['id'] ?? $item['id'] ?? 0); ?>" class="fw-bold text-decoration-none text-dark"><?php echo htmlspecialchars($p['name'] ?? $item['name'] ?? ''); ?></a>
+      <div class="text-muted small mt-1"><?php echo htmlspecialchars(mb_strimwidth(($p['description'] ?? $item['description'] ?? ''), 0, 80, '...')); ?></div>
+    </div>
+</div>
                 </td>
-                <td>$<?php echo number_format($p['price'],2); ?></td>
+                <td><?php echo renderPrice($p['price'], 'fw-bold text-dark', 'text-muted'); ?></td>
                 <td style="vertical-align:middle;">
                   <div style="max-width:130px;">
                     <input type="number" name="qty[<?php echo (int)$p['id']; ?>]" value="<?php echo (int)$it['qty']; ?>" min="0" class="form-control" />
                   </div>
                 </td>
-                <td>$<?php echo number_format($it['subtotal'],2); ?></td>
+                <td><?php echo renderPrice($it['subtotal'], 'fw-bold text-success', 'text-muted'); ?></td>
                 <td class="text-end">
                   <a href="cart.php?remove=<?php echo (int)$p['id']; ?>" class="btn btn-clean" title="Quitar"><span class="bi bi-trash" style="font-size:1.05rem;">x</span></a>
                 </td>
@@ -181,17 +282,13 @@ include "inc/header.php";
           <h4>Resumen del pedido</h4>
           <div class="d-flex justify-content-between my-2">
             <div class="text-muted">Subtotal</div>
-            <div>$<?php echo number_format($total,2); ?></div>
+            <div class="text-end"><?php echo renderPrice($total, 'fw-semibold', 'text-muted'); ?></div>
           </div>
-
-          <?php
-            // Si quieres calcular impuestos/envío aquí, hazlo. Por ahora mostramos total directo.
-          ?>
 
           <hr>
           <div class="d-flex justify-content-between align-items-center mb-3">
             <div class="total">Total</div>
-            <div class="total">$<?php echo number_format($total,2); ?></div>
+            <div class="total text-end"><?php echo renderPrice($total, 'fw-bold fs-5', 'text-muted fw-normal'); ?></div>
           </div>
 
           <div class="d-grid gap-2">
